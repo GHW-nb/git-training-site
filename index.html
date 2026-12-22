@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git 基础命令培训</title>
+<style>
+  :root{
+    --blue-900:#1F3A5F;
+    --blue-700:#2F5597;
+    --blue-500:#4472C4;
+    --blue-100:#E8EFF9;
+    --bg:#F5F7FB;
+    --card:#FFFFFF;
+    --text:#1F2933;
+    --muted:#6B7A8D;
+    --line:#E2E8F0;
+    --green:#2E8B79;
+    --amber:#C77C1A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding-bottom:40px;
+  }
+  header{
+    background:linear-gradient(120deg,var(--blue-900),var(--blue-700));
+    color:#fff;padding:38px 24px 34px;text-align:center;
+  }
+  header h1{font-size:28px;font-weight:700;letter-spacing:1px}
+  header p{margin-top:8px;font-size:14px;color:#CBD9EE}
+  main{max-width:1120px;margin:0 auto;padding:0 20px}
+  section{margin-top:34px}
+  .sec-title{
+    display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;
+    color:var(--blue-900);margin-bottom:16px;
+  }
+  .sec-title .no{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:8px;background:var(--blue-700);
+    color:#fff;font-size:14px;flex:none;
+  }
+  .sec-title small{font-size:13px;color:var(--muted);font-weight:400}
+
+  /* 命令卡片 */
+  .cmd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+  .cmd-card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;box-shadow:0 2px 8px rgba(31,58,95,.04);
+  }
+  .cmd-name{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:14px;font-weight:700;color:var(--blue-700);word-break:break-all;
+  }
+  .cmd-desc{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .cmd-example{
+    margin-top:10px;background:var(--bg);border:1px solid var(--line);
+    border-radius:7px;padding:7px 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;color:var(--text);overflow-x:auto;white-space:nowrap;
+  }
+  .cmd-example::before{content:"$ ";color:var(--blue-500)}
+  .hint{margin-top:8px;font-size:11.5px;color:var(--amber)}
+
+  /* 四区域流程图 */
+  .flowchart{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:0 2px 8px rgba(31,58,95,.04);overflow-x:auto;
+  }
+  .zones{display:flex;align-items:center;min-width:900px}
+  .zone{
+    flex:1;border:1.5px solid var(--blue-500);border-radius:10px;
+    padding:12px 8px;text-align:center;background:var(--blue-100);
+  }
+  .zone b{display:block;font-size:14px;color:var(--blue-700)}
+  .zone span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .zone.remote{border-color:var(--green);background:#E8F4F1}
+  .zone.remote b{color:var(--green)}
+  .link{width:120px;flex:none;text-align:center;padding:0 4px}
+  .link .fwd,.link .bwd{
+    display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px;white-space:nowrap;
+  }
+  .link .fwd{color:var(--blue-700);font-weight:700}
+  .link .bwd{color:var(--muted);margin-top:10px;font-size:10.5px}
+  .link .bar{height:1px;background:var(--line);margin:5px 0}
+
+  /* 典型工作流 */
+  .workflow{
+    margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(31,58,95,.04);
+  }
+  .workflow h3{font-size:14px;color:var(--blue-900);margin-bottom:12px}
+  .workflow ol{list-style:none;counter-reset:wf}
+  .workflow li{
+    counter-increment:wf;position:relative;padding:6px 0 6px 34px;
+    font-size:13px;border-bottom:1px dashed var(--line);
+  }
+  .workflow li:last-child{border-bottom:none}
+  .workflow li::before{
+    content:counter(wf);position:absolute;left:0;top:6px;
+    width:22px;height:22px;border-radius:50%;background:var(--blue-700);color:#fff;
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .workflow code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--blue-700);font-weight:600;font-size:12.5px;
+  }
+  .workflow em{font-style:normal;color:var(--muted);font-size:12px;margin-left:10px}
+
+  /* 速查表 */
+  table{
+    width:100%;border-collapse:collapse;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    box-shadow:0 2px 8px rgba(31,58,95,.04);
+  }
+  th,td{padding:9px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+  th{background:var(--blue-700);color:#fff;font-size:13px}
+  tr:last-child td{border-bottom:none}
+  td:first-child{width:45%}
+  td code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--blue-700);font-size:12.5px;font-weight:600;
+  }
+  footer{
+    max-width:1120px;margin:26px auto 0;padding:0 20px;
+    font-size:12px;color:var(--muted);text-align:center;
+  }
+  @media(max-width:560px){
+    header h1{font-size:23px}
+    .cmd-grid{grid-template-columns:1fr}
+    th,td{padding:8px 10px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Git 基础命令培训</h1>
+    <p>学生培训 · 最常用基础命令与日常工作流</p>
+  </header>
+
+  <main>
+    <!-- 1. 工作流程 -->
+    <section>
+      <div class="sec-title"><span class="no">1</span>先理解 Git 的工作流程 <small>文件在四个区域之间流转</small></div>
+      <div class="flowchart">
+        <div class="zones">
+          <div class="zone"><b>工作区</b><span>你正在编辑的文件</span></div>
+          <div class="link">
+            <span class="fwd">git add →</span>
+            <div class="bar"></div>
+            <span class="bwd">← git restore</span>
+          </div>
+          <div class="zone"><b>暂存区</b><span>准备提交的文件</span></div>
+          <div class="link">
+            <span class="fwd">git commit →</span>
+            <div class="bar"></div>
+            <span class="bwd">← git restore --staged</span>
+          </div>
+          <div class="zone"><b>本地仓库</b><span>已保存的版本记录</span></div>
+          <div class="link">
+            <span class="fwd">git push →</span>
+            <div class="bar"></div>
+            <span class="bwd">← git pull</span>
+          </div>
+          <div class="zone remote"><b>远程仓库</b><span>团队共享的仓库</span></div>
+        </div>
+      </div>
+
+      <div class="workflow">
+        <h3>典型一天的工作流：从修改代码到推送上线</h3>
+        <ol>
+          <li><code>git clone &lt;仓库地址&gt;</code><em>第一次获取项目代码（只需一次）</em></li>
+          <li>修改、新增代码文件<em>在日常开发中反复进行</em></li>
+          <li><code>git status</code><em>看看改了哪些文件</em></li>
+          <li><code>git add .</code><em>把所有改动放进暂存区</em></li>
+          <li><code>git commit -m "完成首页布局"</code><em>提交到本地仓库，写清楚说明</em></li>
+          <li><code>git pull</code><em>先同步同事的改动，避免冲突</em></li>
+          <li><code>git push</code><em>推送到远程仓库，团队可见</em></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 2. 初始配置 -->
+    <section>
+      <div class="sec-title"><span class="no">2</span>首次使用先配置 <small>只做一次，记录提交者身份</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git config --global user.name "你的名字"</div>
+          <div class="cmd-desc">设置提交时显示的姓名</div>
+          <div class="cmd-example">git config --global user.name "Zhang San"</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git config --global user.email "邮箱"</div>
+          <div class="cmd-desc">设置提交时显示的邮箱</div>
+          <div class="cmd-example">git config --global user.email "zhangsan@example.com"</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git config --list</div>
+          <div class="cmd-desc">查看当前所有 Git 配置</div>
+          <div class="cmd-example">git config --list</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 创建或获取仓库 -->
+    <section>
+      <div class="sec-title"><span class="no">3</span>创建或获取仓库 <small>开始一个项目</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git init</div>
+          <div class="cmd-desc">把当前文件夹初始化为 Git 仓库</div>
+          <div class="cmd-example">git init</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git clone &lt;仓库地址&gt;</div>
+          <div class="cmd-desc">把远程仓库完整下载到本地（含历史记录）</div>
+          <div class="cmd-example">git clone https://github.com/user/demo.git</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 日常提交 -->
+    <section>
+      <div class="sec-title"><span class="no">4</span>日常提交：核心三板斧 <small>使用频率最高的一组命令</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git status</div>
+          <div class="cmd-desc">查看仓库状态：哪些文件被修改、哪些已暂存</div>
+          <div class="cmd-example">git status</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git add &lt;文件名&gt;</div>
+          <div class="cmd-desc">把指定文件加入暂存区</div>
+          <div class="cmd-example">git add index.html</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git add .</div>
+          <div class="cmd-desc">把当前目录所有改动加入暂存区</div>
+          <div class="cmd-example">git add .</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git commit -m "提交说明"</div>
+          <div class="cmd-desc">把暂存区内容提交到本地仓库，生成一个版本</div>
+          <div class="cmd-example">git commit -m "修复登录页样式问题"</div>
+          <div class="hint">说明要写清楚「改了什么、为什么改」</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git log</div>
+          <div class="cmd-desc">查看提交历史（谁、什么时候、提交了什么）</div>
+          <div class="cmd-example">git log</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git log --oneline</div>
+          <div class="cmd-desc">每条提交只显示一行，快速浏览</div>
+          <div class="cmd-example">git log --oneline</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 远程协作 -->
+    <section>
+      <div class="sec-title"><span class="no">5</span>远程仓库协作 <small>与团队同步代码</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git remote -v</div>
+          <div class="cmd-desc">查看已配置的远程仓库地址</div>
+          <div class="cmd-example">git remote -v</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git pull</div>
+          <div class="cmd-desc">拉取远程最新代码并合并到本地</div>
+          <div class="cmd-example">git pull</div>
+          <div class="hint">push 之前先 pull，减少冲突</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git push</div>
+          <div class="cmd-desc">把本地提交推送到远程仓库</div>
+          <div class="cmd-example">git push</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git push -u origin main</div>
+          <div class="cmd-desc">首次推送，并把本地分支与远程分支关联</div>
+          <div class="cmd-example">git push -u origin main</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 分支管理 -->
+    <section>
+      <div class="sec-title"><span class="no">6</span>分支管理 <small>互不干扰地并行开发</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git branch</div>
+          <div class="cmd-desc">查看本地所有分支（* 表示当前所在分支）</div>
+          <div class="cmd-example">git branch</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git branch &lt;分支名&gt;</div>
+          <div class="cmd-desc">新建一个分支</div>
+          <div class="cmd-example">git branch dev-login</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git switch &lt;分支名&gt;</div>
+          <div class="cmd-desc">切换到指定分支（推荐的新写法）</div>
+          <div class="cmd-example">git switch dev-login</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git checkout -b &lt;分支名&gt;</div>
+          <div class="cmd-desc">新建并立即切换到该分支（传统写法）</div>
+          <div class="cmd-example">git checkout -b dev-login</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git merge &lt;分支名&gt;</div>
+          <div class="cmd-desc">把指定分支的改动合并到当前分支</div>
+          <div class="cmd-example">git merge dev-login</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git branch -d &lt;分支名&gt;</div>
+          <div class="cmd-desc">删除已合并、不再需要的分支</div>
+          <div class="cmd-example">git branch -d dev-login</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 撤销与回退 -->
+    <section>
+      <div class="sec-title"><span class="no">7</span>撤销与回退 <small>改错了怎么办</small></div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">git restore &lt;文件名&gt;</div>
+          <div class="cmd-desc">丢弃工作区里对该文件的修改</div>
+          <div class="cmd-example">git restore index.html</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git restore --staged &lt;文件名&gt;</div>
+          <div class="cmd-desc">把文件从暂存区移回工作区（取消 add）</div>
+          <div class="cmd-example">git restore --staged index.html</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git stash</div>
+          <div class="cmd-desc">临时保存当前改动，让工作区变干净</div>
+          <div class="cmd-example">git stash</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git stash pop</div>
+          <div class="cmd-desc">恢复之前临时保存的改动</div>
+          <div class="cmd-example">git stash pop</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git revert &lt;提交号&gt;</div>
+          <div class="cmd-desc">用一次新提交撤销某次提交，历史安全（推荐协作时用）</div>
+          <div class="cmd-example">git revert a1b2c3d</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">git reset --hard &lt;提交号&gt;</div>
+          <div class="cmd-desc">强制回退到指定提交，之后的改动全部丢弃</div>
+          <div class="cmd-example">git reset --hard a1b2c3d</div>
+          <div class="hint">慎用：会丢弃未提交的改动</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 速查表 -->
+    <section>
+      <div class="sec-title"><span class="no">8</span>常用命令速查表 <small>培训后贴在手边</small></div>
+      <table>
+        <thead>
+          <tr><th>命令</th><th>作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>git status</code></td><td>查看仓库当前状态</td></tr>
+          <tr><td><code>git add .</code></td><td>暂存所有改动</td></tr>
+          <tr><td><code>git commit -m "说明"</code></td><td>提交暂存区内容到本地仓库</td></tr>
+          <tr><td><code>git log --oneline</code></td><td>查看简洁的提交历史</td></tr>
+          <tr><td><code>git pull</code></td><td>拉取远程代码并合并</td></tr>
+          <tr><td><code>git push</code></td><td>推送本地提交到远程</td></tr>
+          <tr><td><code>git clone &lt;地址&gt;</code></td><td>克隆远程仓库到本地</td></tr>
+          <tr><td><code>git branch</code></td><td>查看分支</td></tr>
+          <tr><td><code>git switch &lt;分支名&gt;</code></td><td>切换分支</td></tr>
+          <tr><td><code>git checkout -b &lt;分支名&gt;</code></td><td>新建并切换分支</td></tr>
+          <tr><td><code>git merge &lt;分支名&gt;</code></td><td>合并分支到当前分支</td></tr>
+          <tr><td><code>git restore &lt;文件名&gt;</code></td><td>丢弃文件在工作区的修改</td></tr>
+          <tr><td><code>git stash / git stash pop</code></td><td>临时保存 / 恢复改动</td></tr>
+          <tr><td><code>git revert &lt;提交号&gt;</code></td><td>安全地撤销某次提交</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>Git 培训资料 · 基础命令与日常工作流速查</footer>
+</body>
+</html>
